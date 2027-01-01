@@ -60,13 +60,14 @@ No retries. Every request has a 10-second timeout. The first failure stops the r
 | Rate limit hit (403 or 429) | the side, the status code, and the API's `message` |
 | Any other non-2xx status | the side, the status code, and the API's `message` |
 | No answer within 10 seconds | the side and `timeout` |
+| Connection fails (DNS failure, refused, TLS certificate error) | the side and the reason |
 | GraphQL response contains an `errors` array (even with status 200) | `GraphQL` and the first error's `message` |
 
 ## Acceptance tests
 
 1. Given `GITHUB_TOKEN` is not set, a message says so, no request is sent on either side, and the exit code is 2.
 2. Given the REST side gets a 401, the message names REST, `401` and the API's `message`, GraphQL is never called, and the exit code is 1.
-3. Given the GraphQL side gets status 200 with an `errors` array in the body, the message names GraphQL and the first error's `message`, and the exit code is 1.
+3. Given the GraphQL side gets status 200 with an `errors` array in the body, the message names GraphQL and the first error's `message`, the REST list stays on screen, no `Lists match` line is printed, and the exit code is 1.
 4. Given the two sides return different lists, it prints `Lists match: no` and a warning that this is not an error, and the exit code is 0.
 5. Given the REST side gets a 500, the message names REST and `500`, GraphQL is never called, and the exit code is 1.
 6. Given the REST side doesn't answer within 10 seconds, the message names REST and `timeout`, no more requests are sent, and the exit code is 1.
@@ -74,6 +75,7 @@ No retries. Every request has a 10-second timeout. The first failure stops the r
 8. Given only 20 open issues exist (no `next` link on REST, `hasNextPage: false` on GraphQL), each side prints all 20 issues, and the exit code is 0.
 9. Given the fake token `test-token-123`, that text never appears in the output, on a successful run or a failed one.
 10. Given both sides have the same 50 open issues available, in pages of 15, each side prints the 35 newest, the heading shows `GraphQL (3 requests)`, it prints `Lists match: yes`, and the exit code is 0.
+11. Given the REST side's connection fails (for example, a TLS certificate error), the message names REST and the reason, GraphQL is never called, and the exit code is 1.
 
 Tests must not depend on the real GitHub API. All HTTP responses are faked.
 
